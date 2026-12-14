@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Repo Radar Web: supply-chain risk for a GitHub repository</title>
+  <meta name="description" content="Scan a public GitHub repository's dependencies against OSV, score each one, and get a traced report in English or Marathi, with an assistant that answers from the scan.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="agent-manifest" href="agent-manifest.json">
+  <script type="module" src="script.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1>Repo Radar <span class="tag">Web</span></h1>
+      <p class="lede">Paste a public GitHub repository. Repo Radar reads its manifests and lockfiles, checks every exact version against the OSV vulnerability database, scores each dependency with named weights, and writes a short report in which every fact cites the tool call it came from.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card" aria-labelledby="scan-heading">
+      <h2 id="scan-heading">Scan a repository</h2>
+      <form id="scan-form" class="scan-form">
+        <label for="repo-input">GitHub repository</label>
+        <input id="repo-input" name="repository" type="text" placeholder="owner/name or https://github.com/owner/name" autocomplete="off" required>
+        <label for="lang">Report language</label>
+        <select id="lang" name="language">
+          <option value="en">English</option>
+          <option value="mr">मराठी (Marathi)</option>
+        </select>
+        <button id="scan-button" type="submit">Scan</button>
+      </form>
+      <p class="examples">Try:
+        <button type="button" class="link" id="example-1" data-repo="OWASP/NodeGoat">OWASP/NodeGoat</button>
+        <button type="button" class="link" id="example-2" data-repo="gin-gonic/gin">gin-gonic/gin</button>
+        <button type="button" class="link" id="example-3" data-repo="request/request">request/request</button>
+      </p>
+      <p id="scan-status" class="status" role="status">Enter a public GitHub repository to scan.</p>
+      <p class="fine">The scan runs in your browser and only reads public data: GitHub's API and raw files, api.osv.dev and the OpenSSF Scorecard API. Nothing is written anywhere. GitHub allows 60 unauthenticated API calls an hour per visitor.</p>
+    </section>
+
+    <section id="results" hidden aria-labelledby="repo-name">
+      <div class="card overview">
+        <div>
+          <h2 id="repo-name">Repository</h2>
+          <p id="repo-verdict" class="verdict"></p>
+        </div>
+        <div class="stats">
+          <div><span id="repo-score" class="score">0</span><small>risk / 100</small></div>
+          <div><span id="dep-count" class="num">0</span><small>dependencies</small></div>
+          <div><span id="vuln-count" class="num">0</span><small>with known vulnerabilities</small></div>
+          <div><span id="trace-rate" class="num">0/0</span><small>claims traced to a tool call</small></div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h3>Top risks</h3>
+          <ol id="risks" class="claims"></ol>
+          <ul id="summary" class="claims plain"></ul>
+        </div>
+        <div class="card">
+          <h3>Fix plan</h3>
+          <ol id="plan" class="claims"></ol>
+          <p class="fine">The grey ids, such as E4, are the logged tool calls each line is built from. They are listed under Evidence below.</p>
+          <p><button id="download-sbom" type="button" disabled>Download SBOM (CycloneDX)</button>
+             <button id="download-json" type="button" disabled>Download full scan (JSON)</button></p>
+        </div>
+      </div>
+
+      <div id="errors-box" class="card warnbox" hidden>
+        <h3>What this scan could not check</h3>
+        <ul id="errors"></ul>
+      </div>
+
+      <div class="card">
+        <h3>Dependency graph</h3>
+        <div id="graph" class="graph"></div>
+      </div>
+
+      <div class="card">
+        <h3>Risk per package</h3>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Package</th><th>Ecosystem</th><th>Version</th><th>Scope</th><th>Risk</th><th>Advisories</th><th>Manifest</th></tr></thead>
+            <tbody id="package-rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Evidence: every tool call</h3>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Id</th><th>Tool</th><th>Arguments</th><th>Status</th><th>Time</th></tr></thead>
+            <tbody id="evidence-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Repo Radar</h2>
+      <p>The assistant can scan a repository for you, explain why a package scored the way it did, show the evidence behind any line of the report, and answer in Marathi or English.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="how-heading">
+      <h2 id="how-heading">How the score works</h2>
+      <p>Each dependency scores up to 100: the worst known vulnerability (45 × CVSS / 10), 3 more per extra advisory (at most 15), 100 for a known malicious package, 15 for an "unmaintained" notice, 6 if no version could be resolved, 4 if it is not pinned and has no lockfile, 1.5 × (10 − Scorecard) where a score exists. Development-only dependencies count half, except malicious ones. The repository scores 0.6 × the worst package + 0.4 × the mean of the top five, plus 25 if archived and 15 if there has been no commit for two years.</p>
+    </section>
+  </main>
+
+  <footer class="wrap fine">
+    <p>Repo Radar Web is MIT licensed. The assistant runtime in <code>runtime/</code> is Apache 2.0. Vulnerability data comes from <a href="https://osv.dev">OSV</a>.</p>
+  </footer>
+</body>
+</html>

@@ -68,4 +68,5 @@ test("without the GitHub API it still reads root manifests and says what is miss
 
 test("rejects input that is not a GitHub repository", async () => {
   await assert.rejects(() => scan("https://gitlab.com/x/y", { fetchImpl: makeFetch() }), /GitHub repository/);
+  await assert.rejects(() => scan("gitlab.com/x", { fetchImpl: makeFetch() }), /GitHub repository/, "an owner name has no dots");
 });

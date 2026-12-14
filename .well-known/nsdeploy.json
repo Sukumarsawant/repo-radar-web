@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "repo_radar_web",
+      "front_man": "repo_radar_assistant",
+      "aliases": [
+        "repo_radar_web",
+        "repo_radar_assistant"
+      ],
+      "url": "repo_radar_web"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

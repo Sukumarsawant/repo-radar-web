@@ -1,0 +1,68 @@
+{
+  "brand": "Repo Radar Web Assistant",
+  "networks": [
+    {
+      "name": "repo_radar_web",
+      "front_man": "repo_radar_assistant",
+      "hocon": "./repo_radar_web.network.json",
+      "description": "Scan a public GitHub repository for risky dependencies and ask why each one scored as it did.",
+      "tags": ["agentified-website", "security", "supply-chain", "sbom"],
+      "sample_queries": [
+        "Scan OWASP/NodeGoat and tell me the three biggest risks.",
+        "Why does lodash score so high in this scan, and where did that come from?",
+        "Explain the fix plan in Marathi.",
+        "Open a pull request that upgrades lodash for me."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "repo_radar_web",
+    "front_man": "repo_radar_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0b5c4f"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "repo_radar_web",
+        "front_man": "repo_radar_assistant",
+        "aliases": ["repo_radar_web", "repo_radar_assistant"],
+        "url": "repo_radar_web"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["scan_repository", "get_scan_summary", "get_package", "get_evidence", "get_scoring_weights"]
+  }
+}
