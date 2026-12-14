@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Repo Radar Web logo">
+<rect width="256" height="256" rx="48" fill="#111827"/>
+<circle cx="128" cy="128" r="92" fill="none" stroke="#38bdf8" stroke-width="4"/>
+<ellipse cx="128" cy="128" rx="40" ry="92" fill="none" stroke="#38bdf8" stroke-opacity=".5" stroke-width="3"/>
+<path d="M36 128h184M52 82h152M52 174h152" stroke="#38bdf8" stroke-opacity=".4" stroke-width="3"/>
+<path d="M128 128L186 78M128 128L84 176M128 128L196 150" stroke="#a78bfa" stroke-width="4" stroke-linecap="round"/>
+<circle cx="186" cy="78" r="12" fill="#f472b6"/><circle cx="84" cy="176" r="10" fill="#fbbf24"/><circle cx="196" cy="150" r="9" fill="#34d399"/>
+<circle cx="128" cy="128" r="16" fill="#a78bfa"/><circle cx="128" cy="128" r="6" fill="#111827"/>
+<path d="M128 128L128 36A92 92 0 0 1 207.7 82Z" fill="#38bdf8" fill-opacity=".18"/>
+</svg>

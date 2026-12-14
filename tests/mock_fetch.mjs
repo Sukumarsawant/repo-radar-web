@@ -1,14 +1,15 @@
 // A fake fetch that answers GitHub, raw file, OSV and Scorecard requests from local fixtures,
 // so the whole pipeline runs offline and deterministically.
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const HERE = new URL(".", import.meta.url).pathname;
+const HERE = fileURLToPath(new URL(".", import.meta.url));
 const REPO = join(HERE, "fixtures/repo");
 const OSV = join(HERE, "fixtures/osv");
 
 function walk(dir) {
-  return readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : [relative(REPO, join(dir, n))]));
+  return readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : [relative(REPO, join(dir, n)).split(sep).join("/")]));
 }
 const json = (body, status = 200) => ({ ok: status < 400, status, headers: { get: () => null }, json: async () => body, text: async () => JSON.stringify(body) });
 const text = (body) => ({ ok: true, status: 200, headers: { get: () => null }, json: async () => JSON.parse(body), text: async () => body });

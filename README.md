@@ -1,4 +1,10 @@
-# Repo Radar Web
+<p align="center"><img src="docs/logo.svg" width="128" alt="Repo Radar Web logo"></p>
+
+<h1 align="center">Repo Radar Web</h1>
+
+<p align="center"><em>An open agentic website that scans your dependencies in the browser.</em></p>
+
+<p align="center"><a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a></p>
 
 Supply-chain risk for a public GitHub repository, as an **open agentic website**.
 
